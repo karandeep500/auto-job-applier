@@ -27,7 +27,7 @@ class Settings:
     APPLICANT_RESUME_PATH = os.getenv("APPLICANT_RESUME_PATH")
 
     # Email behavior
-    EMAIL_MAX_PER_SESSION = int(os.getenv("EMAIL_MAX_PER_SESSION", 10))
+    EMAIL_MAX_PER_SESSION = int(os.getenv("EMAIL_MAX_PER_SESSION", 40))
     EMAIL_DELAY_MIN = int(os.getenv("EMAIL_DELAY_MIN", 30))
     EMAIL_DELAY_MAX = int(os.getenv("EMAIL_DELAY_MAX", 60))
     EMAIL_DRY_RUN = os.getenv("EMAIL_DRY_RUN", "true").lower() == "true"
@@ -44,6 +44,6 @@ class Settings:
 PROFILE_ROLE_MAP = {
     "python": ["python"],
     "java": ["java"],
-    "android": ["android", "mobile"],
+    "android": ["android", "mobile", "java"],
     "devops": ["devops"],
 }

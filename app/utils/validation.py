@@ -46,7 +46,6 @@ REQUIRED_SKILLS = [
     "microservices",
     "react",
     "aws",
-    
     "mysql",
     "fast api",
     "postgress",
