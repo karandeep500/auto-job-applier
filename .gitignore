@@ -22,6 +22,7 @@ logs/
 # ===============================
 # Runtime / Generated Data
 # ===============================
+data/hr_emails.txt
 data/email_tracking.xlsx
 data/*.xlsx
 

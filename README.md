@@ -28,6 +28,9 @@ Imagine this daily task:
 It:
 - Reads job posts from a text file
 - Decides if the job matches your profile
+- Matches Python/backend, cloud, AI/ML, and QA automation jobs, including Playwright
+- Uses the detected job title in the email subject and body
+- Reads your attached resume and highlights skills relevant to each role and JD
 - Sends a polite email with your resume attached
 - Saves history so you never reapply accidentally
 
@@ -71,10 +74,10 @@ auto-job-applier/
 │
 ├── resumes/            # Your resume PDFs (PRIVATE)
 │
-├── .env.python         # Python job config
-├── .env.java           # Java job config
-├── .env.android        # Android job config
-├── .env.devops         # DevOps job config
+├── .env / .env.python  # Python job config
+├── .env.qa             # Optional QA-only job config
+├── .env.cloud          # Optional cloud-only job config
+├── .env.ai             # Optional AI-only job config
 │
 ├── run.py              # YOU run this file
 └── README.md
@@ -83,7 +86,7 @@ auto-job-applier/
 👉 If confused, remember:
 **You mainly touch only 3 things**
 - `hr_emails.txt`
-- `.env.*`
+- `.env` / `.env.*`
 - `run.py`
 
 ---
@@ -91,17 +94,24 @@ auto-job-applier/
 ## 🔁 What is a Profile? (Very Important)
 
 A **profile** means:
-- One job type
+- A set of allowed job types
 - One resume
 - One email behavior
 
 Example:
-- Python → Python resume → Python jobs
-- Java → Java resume → Java jobs
-- Android → Android resume → Java Gmail
-- DevOps → DevOps resume → DevOps jobs
+- `python` (default) → Python/backend, cloud/DevOps, AI/ML, and QA automation jobs
+- `qa` → QA, quality assurance, SDET, and test automation jobs
+- `cloud` → AWS, Azure, GCP, and cloud jobs
+- `ai` → AI, generative AI, machine learning, and LLM jobs
 
-Profiles help keep applications clean.
+Your current `PROFILE=python` includes all four job families. Paste mixed JDs
+into `data/hr_emails.txt`, with `Feed post` before each separate JD, then run
+`python run.py` from the project directory with your virtual environment active.
+The app selects a role for each eligible post and uses it in that post's email.
+You do not need to split the file by role or switch profiles between runs.
+
+The app loads `.env` when it exists. Otherwise it loads `.env.<PROFILE>`.
+Each configuration supplies one resume and your applicant details.
 
 ---
 
@@ -138,15 +148,16 @@ GMAIL_APP_PASSWORD=your_app_password
 
 APPLICANT_NAME=Your Name
 APPLICANT_PHONE=+91XXXXXXXXXX
-APPLICANT_EXPERIENCE=Python Developer – 2+ years
-APPLICANT_SKILLS=Python, FastAPI, SQL
-
 APPLICANT_RESUME_PATH=resumes/python_resume.pdf
 
 EMAIL_DRY_RUN=true
 ```
 
 👉 Change values, not variable names.
+
+Install dependencies in your active virtual environment with
+`python -m pip install -r requirements.txt`. Resume reading uses `pypdf` and
+runs locally; no AI API key is needed.
 
 ---
 
@@ -163,8 +174,100 @@ Email: hr@company.com
 
 Rules:
 - Must start with `Feed post`
-- Must contain email
-- Experience must be 0–5 years
+- Must contain an application email
+- Must look like a real recruiter/job-opening post
+- Vendor hotlists, candidate/job-seeker posts, and learner posts are ignored
+- The requested experience range must overlap 0–4 years, or not be explicitly listed
+
+### Supported roles and role-specific subjects
+
+QA titles include QA Developer, QA Automation Engineer, Quality Assurance
+Developer/Engineer, SDET, Test Automation Engineer, and Playwright Developer.
+Recognized testing skills include Playwright, Selenium, Cypress, Pytest,
+Robot Framework, Postman, REST Assured, TestNG, JUnit, Cucumber, Behave,
+JMeter, Gatling, k6, and API/UI/regression testing.
+
+AI titles include AI Engineer/Developer, Generative AI Engineer/Developer,
+GenAI Developer, AI/ML Engineer, Machine Learning Engineer, and LLM Engineer.
+Recognized tools include LangChain, LangGraph, LlamaIndex, RAG, PyTorch,
+TensorFlow, scikit-learn, and Hugging Face.
+
+For example, a mixed input file:
+
+```text
+Feed post
+Hiring QA Automation Engineer
+Experience: 2–4 years
+Skills: Playwright, Python, Pytest, API testing, CI/CD
+Send your resume to qa-hiring@example.com
+
+Feed post
+Hiring Cloud Developer
+Experience: 2–4 years
+Skills: AWS, Terraform
+Send your resume to cloud-hiring@example.com
+
+Feed post
+Hiring AI Engineer
+Experience: 2–4 years
+Skills: Python, LangChain, RAG
+Send your resume to ai-hiring@example.com
+
+Feed post
+Hiring Python Developer
+Experience: 2–4 years
+Skills: Python, FastAPI
+Send your resume to python-hiring@example.com
+```
+
+The email subject follows the detected advertised role:
+
+| Job title in the post | Email subject |
+|---|---|
+| QA Developer | Application for QA Developer Position |
+| QA Automation Engineer | Application for QA Automation Engineer Position |
+| Quality Assurance Developer | Application for Quality Assurance Developer Position |
+| SDET | Application for SDET Position |
+| Cloud Developer | Application for Cloud Developer Position |
+| AWS Cloud Developer | Application for AWS Cloud Developer Position |
+| AI Engineer | Application for AI Engineer Position |
+| GenAI Developer | Application for GenAI Developer Position |
+| AI/ML Engineer | Application for AI/ML Engineer Position |
+| Python Developer | Application for Python Developer Position |
+
+Titles marked with `Role:`, `Position:`, `Job Title:`, or hiring language are
+preferred over incidental role mentions. More specific titles, such as
+AWS Cloud Developer, are kept. If a post advertises multiple eligible roles,
+the first role at the highest matching priority is selected.
+
+The selected role also appears in the email body and successful-send history.
+The app reads the PDF at `APPLICANT_RESUME_PATH` and selects up to eight relevant
+skills from that resume for each email. Core role skills come first; skills
+also mentioned in the JD are prioritized within each group. For example:
+
+| Role | Skills highlighted when present in your resume |
+|---|---|
+| QA | Playwright, Pytest, test automation, API/unit/integration testing, Postman |
+| Cloud | AWS, Docker, Kubernetes, CI/CD, GitHub Actions, Linux, Grafana |
+| AI | Generative AI, LLMs, RAG, Agentic AI, LangChain, LangGraph |
+| Python | Python, FastAPI, Flask, REST APIs, PostgreSQL, SQL, microservices |
+
+Python may appear as a supporting skill in QA emails, after the testing skills.
+A tool appearing only in the JD is never added to your claimed skills. The old
+`APPLICANT_SKILLS` and `APPLICANT_EXPERIENCE` values are no longer inserted into
+emails, so QA applications do not repeat a fixed Python backend introduction.
+Your name, phone number, and resume path still come from the configuration.
+
+The same resume is attached to all emails. Replacing that PDF updates the
+skills used on the next run. It must contain selectable text; if the PDF is
+unreadable or no core skills for a role are found, that email is skipped with
+a log message.
+
+Each separate JD needs its own `Feed post` marker and application email.
+Successful recipients are recorded and skipped on later runs, including when
+the same email appears in a different JD. `EMAIL_DRY_RUN=false` sends emails;
+`EMAIL_DRY_RUN=true` previews them. Experience, blocked-recipient, skill, and
+session-limit checks still apply to mixed input.
 
 ---
 
@@ -187,6 +290,27 @@ Expected:
 ```
 
 ✔ This is GOOD
+
+The dry-run log shows the subject, full personalized body, and resume path. To preview
+without changing your saved email setting:
+
+```bash
+# macOS / Linux
+EMAIL_DRY_RUN=true python run.py
+```
+
+```powershell
+$env:EMAIL_DRY_RUN="true"
+python run.py
+```
+
+Run the automated checks with the project's virtual environment activated:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+These checks use synthetic job posts and mocked SMTP/tracking services.
 
 ---
 
@@ -215,6 +339,7 @@ EMAIL_DRY_RUN=false
 NEVER upload:
 - `.env.*`
 - `resumes/`
+- `data/hr_emails.txt` (dynamic LinkedIn/job-post input)
 - `email_tracking.xlsx`
 
 Already handled by `.gitignore`.

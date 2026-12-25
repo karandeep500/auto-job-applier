@@ -1,14 +1,22 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 
 # -----------------------------
-# Load profile-based .env file
+# Load .env file (single or profile-based)
 # -----------------------------
-PROFILE = os.getenv("PROFILE", "python")
-env_file = f".env.{PROFILE}"
+workspace_root = Path(__file__).parent.parent.parent
 
-load_dotenv(env_file)
+# Try to load single .env file first, fall back to profile-based
+if (workspace_root / ".env").exists():
+    load_dotenv(workspace_root / ".env")
+else:
+    PROFILE = os.getenv("PROFILE", "python")
+    env_file = f".env.{PROFILE}"
+    load_dotenv(workspace_root / env_file)
+
+PROFILE = os.getenv("PROFILE", "python")
 
 
 class Settings:
@@ -22,9 +30,11 @@ class Settings:
     # Applicant details
     APPLICANT_NAME = os.getenv("APPLICANT_NAME")
     APPLICANT_PHONE = os.getenv("APPLICANT_PHONE")
+    APPLICANT_RESUME_PATH = os.getenv("APPLICANT_RESUME_PATH")
+
+    # Legacy values; outgoing email skills now come from the attached resume.
     APPLICANT_EXPERIENCE = os.getenv("APPLICANT_EXPERIENCE")
     APPLICANT_SKILLS = os.getenv("APPLICANT_SKILLS")
-    APPLICANT_RESUME_PATH = os.getenv("APPLICANT_RESUME_PATH")
 
     # Email behavior
     EMAIL_MAX_PER_SESSION = int(os.getenv("EMAIL_MAX_PER_SESSION", 40))
@@ -41,9 +51,36 @@ class Settings:
 # ------------------------------------
 # Profile → Allowed role keyword mapping
 # ------------------------------------
+QA_ROLE_KEYWORDS = [
+    "qa",
+    "quality assurance",
+    "quality engineer",
+    "test",
+    "sdet",
+    "playwright",
+    "selenium",
+]
+
+CLOUD_ROLE_KEYWORDS = ["aws", "cloud", "azure", "gcp"]
+AI_ROLE_KEYWORDS = ["ai", "artificial intelligence", "machine learning", "ml", "llm"]
+
 PROFILE_ROLE_MAP = {
-    "python": ["python"],
-    "java": ["java"],
-    "android": ["android", "mobile", "java"],
-    "devops": ["devops"],
+    "python": [
+        "python",
+        "backend",
+        "api",
+        *CLOUD_ROLE_KEYWORDS,
+        *QA_ROLE_KEYWORDS,
+        *AI_ROLE_KEYWORDS,
+        "platform",
+        "devops",
+        "dev ops",
+        "site reliability",
+        "sre",
+        "production",
+        "infrastructure",
+    ],
+    "qa": QA_ROLE_KEYWORDS,
+    "cloud": CLOUD_ROLE_KEYWORDS,
+    "ai": AI_ROLE_KEYWORDS,
 }

@@ -1,6 +1,6 @@
 from app.models.job_post import JobPost
 from app.utils.validation import (
-    extract_emails,
+    extract_recipient_emails,
     has_valid_experience,
     match_roles,
     match_skills,
@@ -22,12 +22,12 @@ class JobPostParserService:
             if not post:
                 continue
 
-            # 1. Extract emails
-            emails = extract_emails(post)
+            # 1. Only accept recruiter/job-opening posts with application emails.
+            emails = extract_recipient_emails(post)
             if not emails:
                 continue
 
-            # 2. Experience validation (0–5 years)
+            # 2. Experience validation
             if not has_valid_experience(post):
                 continue
 

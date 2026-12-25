@@ -21,14 +21,24 @@ class ExcelService:
         """
         return pd.read_excel(self.file_path, engine="openpyxl")
 
-    def has_email_been_sent(self, email: str) -> bool:
+    def has_email_been_sent(self, email: str, job_role: str | None = None) -> bool:
         """
-        Check if an email already exists in tracking file
+        Check whether this recipient was already contacted for this role.
+
+        With no role, preserve the old behavior and check the recipient alone.
         """
         df = self._read_df()
         if df.empty:
             return False
-        return email.lower() in df["email"].str.lower().values
+
+        recipient_matches = df["email"].fillna("").str.lower().eq(email.lower())
+        if job_role is None:
+            return bool(recipient_matches.any())
+
+        role_matches = (
+            df["job_role"].fillna("").str.casefold().eq(job_role.casefold())
+        )
+        return bool((recipient_matches & role_matches).any())
 
     def record_email(self, email: str, job_role: str):
         """

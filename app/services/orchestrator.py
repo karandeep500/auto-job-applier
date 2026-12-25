@@ -21,7 +21,7 @@ class JobApplicationOrchestrator:
         content = self.file_reader.read()
         job_posts = self.parser.parse(content)
 
-        sent_count = 0
+        processed_count = 0
         allowed_keywords = PROFILE_ROLE_MAP.get(Settings.PROFILE, [])
 
         for post in job_posts:
@@ -40,19 +40,26 @@ class JobApplicationOrchestrator:
                 )
                 continue
 
+            logger.info(f"Matched job role: {selected_role}")
+
             for email in post.emails:
-                if sent_count >= Settings.EMAIL_MAX_PER_SESSION:
+                if processed_count >= Settings.EMAIL_MAX_PER_SESSION:
                     logger.info("Max email limit reached for this session")
                     return
 
-                if self.excel_service.has_email_been_sent(email):
-                    logger.info(f"Skipping already contacted email: {email}")
+                if self.excel_service.has_email_been_sent(email, selected_role):
+                    logger.info(
+                        f"Skipping recipient already contacted for {selected_role}: {email}"
+                    )
                     continue
 
-                self.email_service.send_email(email, selected_role)
-                self.excel_service.record_email(email, selected_role)
+                email_sent = self.email_service.send_email(
+                    email, selected_role, post.raw_text
+                )
+                if email_sent:
+                    self.excel_service.record_email(email, selected_role)
+                    self.rate_limiter.wait()
 
-                sent_count += 1
-                self.rate_limiter.wait()
+                processed_count += 1
 
         logger.info("Job Application Automation finished")
