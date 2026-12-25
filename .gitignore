@@ -25,6 +25,9 @@ logs/
 data/hr_emails.txt
 data/email_tracking.xlsx
 data/*.xlsx
+data/applications.sqlite3*
+data/application_answers.json
+.playwright-mcp/
 
 # ===============================
 # Resumes (PRIVATE FILES)

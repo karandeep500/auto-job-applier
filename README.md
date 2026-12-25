@@ -15,7 +15,45 @@ You ONLY need:
 
 ---
 
-## ❓ What Does This Project Do (In Simple Words)
+## Apply from a Codex chat
+
+The [LinkedIn job applier skill](skills/linkedin-job-applier/SKILL.md) searches
+**Jobs and Posts in India and worldwide** for QA automation, Python,
+DevOps/cloud and AI openings. It uses MCP Explorer or Playwright with a
+signed-in browser and checks **Past month** on every search. Install the
+whole skill directory, including `references/mobility.md`, for use from chat.
+
+| What you want | What to type |
+| --- | --- |
+| Review jobs and tailored PDFs locally | `$linkedin-job-applier review` |
+| Apply in India and internationally | `$linkedin-job-applier apply` |
+| Focus on specific countries | `$linkedin-job-applier apply in Germany and the Netherlands only` |
+| Apply only through job forms | `$linkedin-job-applier apply via Jobs only, including Easy Apply and company career pages` |
+
+The [mobility guide](skills/linkedin-job-applier/references/mobility.md)
+distinguishes the working country from the employer's address and checks whether
+remote jobs allow work from India. A mandatory non-English language, an
+explicit refusal of needed sponsorship or a move without required assistance
+can exclude an opening. A posting that omits these benefits remains eligible
+for consideration.
+
+The skill tailors a separate one-page A4 PDF per job description. It checks the
+selected file before submitting through LinkedIn Easy Apply, an employer's
+career site or a listed application email. A form does not need a recruiter
+email. Missing required answers and manual sign-in steps are reported with
+the job link so the other applications can continue.
+
+With the skill installed, keep this checkout and its virtual environment
+available. The skill reads the resume and settings described below.
+`EMAIL_DRY_RUN=true` keeps all three routes in preview. The session limit
+and delays apply across routes. The private `data/application_answers.json`
+stores `search_locations`, `international_focus_countries` and confirmed
+screening answers. Leave unknown values null. Optional private templates and
+profile information live in `resumes/references/`. Application history is
+local to `data/applications.sqlite3`, and successful emails are also recorded
+in `data/email_tracking.xlsx`.
+
+## Paste job descriptions and send email from the command line
 
 Imagine this daily task:
 1. You read LinkedIn job posts
@@ -23,7 +61,7 @@ Imagine this daily task:
 3. You send the same resume again and again
 4. You forget who you already contacted
 
-👉 This project does all of that **automatically**, except LinkedIn browsing.
+The standalone `python run.py` command handles email for pasted posts.
 
 It:
 - Reads job posts from a text file
@@ -38,8 +76,8 @@ It:
 
 ## ⚠️ Very Important Rules (Please Read)
 
-✔ This project does NOT hack or scrape LinkedIn  
-✔ You must manually copy job posts  
+For the command line workflow, copy job posts into the input file.
+
 ✔ Always start with DRY RUN mode  
 ✔ Never spam recruiters  
 
@@ -340,6 +378,8 @@ NEVER upload:
 - `.env.*`
 - `resumes/`
 - `data/hr_emails.txt` (dynamic LinkedIn/job-post input)
+- `data/application_answers.json` and `data/applications.sqlite3*`
+- `.playwright-mcp/` (local browser output)
 - `email_tracking.xlsx`
 
 Already handled by `.gitignore`.
