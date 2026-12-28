@@ -5,7 +5,13 @@ description: Search LinkedIn Jobs and Posts in India and internationally for QA,
 
 # LinkedIn Job Applier
 
-Run this workflow directly in the browser through MCP Explorer. If unavailable, use the configured Playwright MCP, then an available connected browser. Use the existing signed-in session. Do not run `python run.py` or process an old batch of pasted posts.
+Use MCP Explorer when available or the configured Playwright MCP directly. Playwright is sufficient on its own. Use the existing signed-in session. Do not run `python run.py` or process an old batch of pasted posts.
+
+## Manage the browser session
+
+- Discover Playwright tools and call `browser_tabs` with action `list` before searching. Check for signed-in LinkedIn navigation. If Playwright is unavailable, use a connected browser when available.
+- A “Browser is already in use” error means another browser holds the dedicated profile. If a run is still active, avoid overlapping it. Once the previous run releases its browser, retry once. Preserve the profile and sign-in. Never delete locks, terminate another run or switch to a blank isolated profile as a login workaround.
+- At the end of a run, including a preview or early exit, save results and call `browser_close` on the dedicated Playwright browser started by this run. This releases the profile for future chats. Leave the browser open for an active handoff or unsaved form and report why. In a shared browser, close only tabs this run opened. Do not call `browser_tabs` after closing because it starts the browser again.
 
 ## Start the run
 
@@ -25,7 +31,7 @@ Use all four families and both **India and international** searches by default. 
 | Cloud and DevOps | DevOps Engineer, Cloud Developer, Cloud Engineer, AWS, SRE |
 | AI | AI Engineer, Generative AI Engineer, LLM Engineer, Machine Learning Engineer |
 
-1. For every family, search **Jobs** by title with India, then Worldwide and individual foreign locations. Clear inherited India or city filters between markets. Keep Easy Apply and external Apply visible. On **Posts**, search for the title with hiring language using India and separate international country or city terms. Check the vacancy location in the JD, since a poster can live elsewhere. Include global remote jobs open to applicants working in India.
+1. For every family, search **Jobs** by title with India, then Worldwide and individual foreign locations. Clear inherited locations, select the matching suggestion and check the location shown after results load. If Worldwide resets to India, use individual country searches and report only verified markets. Keep Easy Apply and external Apply visible. On **Posts**, search for the title with hiring language using India and separate international country or city terms. Check the vacancy location in the JD, since a poster can live elsewhere. Include global remote jobs open to applicants working in India.
 2. On **every** Jobs and Posts search select **Date posted → Past month**. Verify it after every query, location change, tab switch or reset. If unavailable, individually verify dates within the last 30 days, set aside unverified dates and report the fallback. Check linked employer openings are still live. Exclude known stale vacancies even when reposted recently.
 3. Interleave families, tabs and markets. Cover both India and overseas searches for each family before deep paging. Include targeted foreign searches even if Worldwide returns Indian results. Cycle through focus countries and add searches for relocation assistance, visa sponsorship and remote worldwide. Always include ordinary title searches since many eligible JDs omit sponsorship wording. Scroll results, advance pages and expand descriptions until exhausted, no new relevant results appear on successive loads or the requested/session limit is reached. Report the actual coverage.
 4. Read the full JD for each distinct opening. Check experience, required qualifications, work location, language and mobility rules, and application route. Separate mandatory criteria from preferences. Ignore closed jobs, promotions, bench lists and candidate advertisements. Classify by the advertised work. A QA role using Python stays QA. Assess each vacancy in a multi-role post separately.
